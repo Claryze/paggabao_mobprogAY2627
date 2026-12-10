@@ -1,31 +1,51 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
 
-class NewsFeedCard extends StatelessWidget {
-  const NewsFeedCard({
+class PostCard extends StatefulWidget {
+  const PostCard({
     super.key,
-    required this.authorName,
+    required this.userName,
+    required this.postContent,
+    required this.numOfLikes,
     required this.date,
-    required this.text,
-    required this.likes,
+    this.imageUrl,
+    this.profileImageUrl,
     this.comments = 0,
     this.shares = 0,
-    this.imageAsset,
-    this.avatarAsset,
-    required this.onLike,
   });
 
-  final String authorName;
+  final String userName;
+  final String postContent;
+  final int numOfLikes;
   final String date;
-  final String text;
-  final int likes;
+  final String? imageUrl;
+  final String? profileImageUrl;
   final int comments;
   final int shares;
-  final String? imageAsset;
-  final String? avatarAsset;
-  final VoidCallback onLike;
+
+  @override
+  State<PostCard> createState() => _PostCardState();
+}
+
+class _PostCardState extends State<PostCard> {
+  late int _likes;
+  bool _liked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _likes = widget.numOfLikes;
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _liked = !_liked;
+      _likes += _liked ? 1 : -1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,27 +59,17 @@ class NewsFeedCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 20.r,
-                  backgroundColor: AppColors.lightGrey,
-                  backgroundImage:
-                      avatarAsset != null ? AssetImage(avatarAsset!) : null,
-                  onBackgroundImageError:
-                      avatarAsset != null ? (_, _) {} : null,
-                  child: avatarAsset == null
-                      ? const Icon(Icons.person, color: AppColors.grey)
-                      : null,
-                ),
+                ImageHelper.avatar(widget.profileImageUrl, 40.r),
                 SizedBox(width: 10.w),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CustomText(
-                      text: authorName,
+                      text: widget.userName,
                       fontWeight: FontWeight.bold,
                     ),
                     CustomText(
-                      text: date,
+                      text: widget.date,
                       fontSize: 13,
                       color: AppColors.grey,
                     ),
@@ -70,29 +80,26 @@ class NewsFeedCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 10.h),
-            CustomText(text: text),
+            CustomText(text: widget.postContent),
             SizedBox(height: 10.h),
-            if (imageAsset != null)
+            if (!ImageHelper.isEmpty(widget.imageUrl))
               ClipRRect(
                 borderRadius: BorderRadius.circular(8.r),
-                child: Image.asset(
-                  imageAsset!,
+                child: ImageHelper.image(
+                  widget.imageUrl,
                   width: double.infinity,
-                  height: 300.h,
-                  fit: BoxFit.cover,
+                  height: 250.h,
                   alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: double.infinity,
-                      height: 300.h,
-                      color: AppColors.lightGrey,
-                      alignment: Alignment.center,
-                      child: const CustomText(
-                        text: 'Post image',
-                        color: AppColors.grey,
-                      ),
-                    );
-                  },
+                  fallback: Container(
+                    width: double.infinity,
+                    height: 250.h,
+                    color: AppColors.lightGrey,
+                    alignment: Alignment.center,
+                    child: const CustomText(
+                      text: 'Post image',
+                      color: AppColors.grey,
+                    ),
+                  ),
                 ),
               ),
             SizedBox(height: 10.h),
@@ -104,10 +111,10 @@ class NewsFeedCard extends StatelessWidget {
                   size: 18.sp,
                 ),
                 SizedBox(width: 4.w),
-                CustomText(text: '$likes'),
+                CustomText(text: '$_likes'),
                 const Spacer(),
                 CustomText(
-                  text: '$comments Comments   $shares Shares',
+                  text: '${widget.comments} Comments   ${widget.shares} Shares',
                   fontSize: 13,
                   color: AppColors.grey,
                 ),
@@ -117,9 +124,10 @@ class NewsFeedCard extends StatelessWidget {
             Row(
               children: [
                 _ActionButton(
-                  icon: Icons.thumb_up_outlined,
+                  icon: _liked ? Icons.thumb_up : Icons.thumb_up_outlined,
                   label: 'Like',
-                  onTap: onLike,
+                  color: _liked ? AppColors.facebookBlue : AppColors.grey,
+                  onTap: _toggleLike,
                 ),
                 _ActionButton(
                   icon: Icons.comment_outlined,
@@ -157,11 +165,13 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.color = AppColors.grey,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -174,9 +184,9 @@ class _ActionButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: AppColors.grey, size: 20.sp),
+              Icon(icon, color: color, size: 20.sp),
               SizedBox(width: 6.w),
-              CustomText(text: label, color: AppColors.grey),
+              CustomText(text: label, color: color),
             ],
           ),
         ),

@@ -1,8 +1,10 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'newsfeed_screen.dart';
 import 'notification_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,19 +15,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-
+  
   static const List<String> _titles = <String>[
     AppStrings.appName,
     'Friends',
     'Notifications',
-    'Menu',
+    AppStrings.profileShortName,
   ];
 
   static const List<Widget> _pages = <Widget>[
     NewsFeedScreen(),
     Center(child: Text('Friends')),
     NotificationScreen(),
-    Center(child: Text('Menu')),
+    ProfileScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -58,10 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
         currentIndex: _selectedIndex,
-        selectedItemColor: AppColors.facebookBlue,
+        selectedItemColor: Color.fromARGB(255, 237, 58, 177),
         unselectedItemColor: AppColors.grey,
         onTap: _onItemTapped,
       ),
